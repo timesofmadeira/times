@@ -147,6 +147,23 @@ const posts = [...new Set([
   "50969",  // https://www.timesofmadeira.com/should-madeira-spread-tourism-beyond-crowded-hotspots
   "51049",  // https://www.timesofmadeira.com/ponta-do-sol-plans-to-reopen-lugar-de-baixo-marina
   "53122",  // https://www.timesofmadeira.com/power-without-expiry-psd-madeira-removes-term-limits
+  "62197",  // https://www.timesofmadeira.com/via-rapida-speed-cameras-expected-to-start-working-in-2027
+  "62089",  // https://www.timesofmadeira.com/madeira-embroidery-at-risk-under-1000-embroiderers
+  "61964",  // https://www.timesofmadeira.com/chega-mp-says-psd-prepares-calado-to-succeed-albuquerque
+  "61946",  // https://www.timesofmadeira.com/madeira-aircraft-registry-bet-beyond-tourism
+  "61934",  // https://www.timesofmadeira.com/the-problem-with-tourism-fees
+  "62213",  // https://www.timesofmadeira.com/funchal-studies-praia-formosa-new-wastewater-plant
+  "61901",  // https://www.timesofmadeira.com/madeira-oldest-flower-seller-76-years
+  "61865",  // https://www.timesofmadeira.com/tourism-sector-fears-booking-declines-for-next-year
+  "61824",  // https://www.timesofmadeira.com/whale-sightings-rise-around-madeira
+  "61773",  // https://www.timesofmadeira.com/survivor-recalls-1977-tap-madeira-plane-crash
+  "61755",  // https://www.timesofmadeira.com/ponta-do-pargo-golf-course-unviable
+  "61467",  // https://www.timesofmadeira.com/who-owns-madeiras-newspapers
+  "61644",  // https://www.timesofmadeira.com/madeira-needs-10000-more-construction-workers-union-says
+  "61623",  // https://www.timesofmadeira.com/every-tourism-fee-rising-in-madeira-in-2027
+  "61459",  // https://www.timesofmadeira.com/the-school-that-came-before-madeiras-university
+  "60963",  // https://www.timesofmadeira.com/laranjada-madeiras-orange-soda-older-than-coca-cola
+  "60515",  // https://www.timesofmadeira.com/government-says-madeira-ferry-would-cost-20-million-euros-a-year
 ])];
 
 const HYVOR_API_KEY = process.env.HYVOR_API_KEY;
