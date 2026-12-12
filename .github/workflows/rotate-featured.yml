@@ -2,7 +2,7 @@ name: Rotate Hyvor Featured Posts
 
 on:
   schedule:
-    - cron: '*/5 * * * *' # every 5 minutes
+    - cron: '17,47 * * * *' # every 30 minutes, at :17 and :47 (off the busy top of the hour)
   workflow_dispatch: {}   # allows manual run
 
 jobs:

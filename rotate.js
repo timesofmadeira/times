@@ -22,12 +22,10 @@ const posts = [...new Set([
   "29003", // https://www.timesofmadeira.com/madeira-wine-ultimate-guide-to-a-timeless-legend
   "17609", // https://www.timesofmadeira.com/madeira-by-bus-public-transport-in-madeira
   "30819", // https://www.timesofmadeira.com/woof-woof-tap-air-portugal-europes-top-pet-friendly-airline
-  "21835", // https://www.timesofmadeira.com/mass-tourism-is-a-danger-to-madeira
   "22796", // https://www.timesofmadeira.com/why-does-madeira-have-so-many-pebble-beaches
   "23261", // https://www.timesofmadeira.com/portugal-slips-to-15th-spot-in-expat-ranking
   "23998", // https://www.timesofmadeira.com/portugals-real-estate-prices-skyrocket-80-in-5-years-leading-eu-market
   "23850", // https://www.timesofmadeira.com/traffic-on-the-rise-is-madeira-heading-towards-a-congestion-crisis
-  "24267", // https://www.timesofmadeira.com/madeira-needs-mobile-app-to-manage-tourism
   "26753", // https://www.timesofmadeira.com/eduardo-damaso-on-the-tragedy-of-madeira
   "16581", // https://www.timesofmadeira.com/is-madeira-in-danger-of-earthquakes
   "27271", // https://www.timesofmadeira.com/tiny-house-madeira-affordable-living-on-the-island
@@ -55,7 +53,6 @@ const posts = [...new Set([
   "33706", // https://www.timesofmadeira.com/the-erosion-of-purchasing-power-for-renters-in-madeira
   "34126", // https://www.timesofmadeira.com/can-madeira-ban-property-sales-to-non-residents
   "33954", // https://www.timesofmadeira.com/madeira-has-second-highest-road-death-toll-in-portugal
-  "34380", // https://www.timesofmadeira.com/58-of-madeiras-adults-struggle-with-overweight-or-obesity
   "33518", // https://www.timesofmadeira.com/benjamin-begin-the-madeira-photographer
   "35408", // https://www.timesofmadeira.com/essential-grocery-prices-rise-27-within-3-years
   "35349", // https://www.timesofmadeira.com/king-of-madeira-alberto-joao-jardims-37-year-legacy-of-power
@@ -91,7 +88,6 @@ const posts = [...new Set([
   "44814", // https://www.timesofmadeira.com/government-says-madeira-has-capacity-for-more-tourism
   "43980", // https://www.timesofmadeira.com/we-need-to-talk-about-mercado-dos-lavradores
   "45198", // https://www.timesofmadeira.com/invasive-plants-threaten-laurissilvas-unesco-heritage-status
-  "45091", // https://www.timesofmadeira.com/rethinking-travel-madeiras-vision-for-city-mobility
   "45097", // https://www.timesofmadeira.com/government-accused-of-favoring-companies-at-praia-formosa
   "45373", // https://www.timesofmadeira.com/eur5000-monthly-stall-rents-calls-for-reform-at-mercado-dos-lavradores
   "45836", // https://www.timesofmadeira.com/tourist-laughs-at-being-ripped-off-at-mercado-dos-lavradores
