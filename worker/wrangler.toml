@@ -1,0 +1,18 @@
+# Featured-post rotation for timesofmadeira.com, run by Cloudflare cron.
+# Replaces the GitHub Actions schedule, which GitHub kept delaying or skipping.
+name = "tom-rotate"
+main = "src/index.js"
+compatibility_date = "2026-01-15"
+workers_dev = false
+
+# Cron can't express "every 97 minutes", so it fires every minute and the
+# worker only rotates when the minute count is divisible by 97 (see index.js).
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "STATE"
+id = "c5f89cea12d8465891e6eae38b5e4f25"
+
+# Secret (set with `npx wrangler secret put HYVOR_API_KEY`):
+#   HYVOR_API_KEY  Hyvor Console API key for the times-of-madeira blog

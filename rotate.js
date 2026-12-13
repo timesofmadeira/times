@@ -236,8 +236,8 @@ async function unfeatureAll() {
 }
 
 async function main() {
-  // Randomly activate between 1 and 3 posts on each run
-  const countToActivate = Math.floor(Math.random() * 3) + 1;
+  // Randomly activate 1 or 2 posts on each run
+  const countToActivate = Math.floor(Math.random() * 2) + 1;
 
   try {
     // Step 1: Unfeature all posts currently featured
