@@ -2,7 +2,7 @@ name: Rotate Hyvor Featured Posts
 
 on:
   schedule:
-    - cron: '7,37 * * * *' # every 30 minutes, at :07 and :37 (off the busy top of the hour)
+    - cron: '7,37 * * * *' # every 30 min at :07/:37 (GitHub may run it less often under load)
   workflow_dispatch: {}   # allows manual run
 
 jobs:
