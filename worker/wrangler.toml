@@ -3,7 +3,8 @@
 name = "tom-rotate"
 main = "src/index.js"
 compatibility_date = "2026-01-15"
-workers_dev = false
+workers_dev = true
+preview_urls = false
 
 # Cron can't express "every 97 minutes", so it fires every minute and the
 # worker only rotates when the minute count is divisible by 97 (see index.js).

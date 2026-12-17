@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Featured Rotation</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #fff; --ink: #141414; --muted: #6b6b6b; --line: #e4e2dd;
+    --red: #c91400; --red-soft: #fbe9e6; --ok: #1d7a3a; --ok-soft: #e6f4ea;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111; --card: #1b1b1b; --ink: #f1f1f1; --muted: #9a9a9a; --line: #2c2c2c;
+      --red: #ff5a45; --red-soft: #3a1a16; --ok: #5fd389; --ok-soft: #16301f; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { background: #141414; color: #fff; border-bottom: 3px solid var(--red); }
+  header .in { max-width: 880px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; gap: 12px; }
+  header h1 { font-size: 18px; margin: 0; font-weight: 700; flex: 1; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 12px; color: var(--muted); }
+  input { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--bg); color: var(--ink); }
+  input:focus { outline: 2px solid var(--red); outline-offset: -1px; }
+  button { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink); white-space: nowrap; }
+  button.primary { background: var(--red); border-color: var(--red); color: #fff; }
+  button.ghost { background: transparent; border-color: #444; color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .stat b { display: block; font-size: 20px; }
+  .stat span { font-size: 13px; color: var(--muted); }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  li .t { flex: 1; min-width: 0; }
+  li a { color: var(--ink); text-decoration: none; font-weight: 600; display: block; overflow-wrap: anywhere; }
+  li a:hover { color: var(--red); }
+  li small { color: var(--muted); font-size: 13px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+    background: var(--ok-soft); color: var(--ok); margin-left: 6px; vertical-align: 2px; }
+  .remove { color: var(--red); border-color: transparent; background: transparent; }
+  .remove:hover { background: var(--red-soft); }
+  .msg { font-size: 14px; margin-top: 10px; min-height: 1em; }
+  .msg.err { color: var(--red); }
+  .msg.ok { color: var(--ok); }
+  .hidden { display: none !important; }
+  #login { max-width: 380px; margin: 60px auto; }
+  @media (max-width: 560px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats .stat:last-child { grid-column: span 2; }
+  }
+</style>
+</head>
+<body>
+<header><div class="in">
+  <h1>Times of Madeira · Featured rotation</h1>
+  <button class="ghost hidden" id="logout">Log out</button>
+</div></header>
+
+<main>
+  <div class="card hidden" id="login">
+    <h2>Log in</h2>
+    <form id="login-form" class="row">
+      <input type="password" id="pw" placeholder="Password" autocomplete="current-password" required>
+      <button class="primary">Enter</button>
+    </form>
+    <div class="msg err" id="login-msg"></div>
+  </div>
+
+  <div id="app" class="hidden">
+    <div class="card">
+      <div class="stats">
+        <div class="stat"><b id="s-count">–</b><span id="s-count-sub">posts in rotation</span></div>
+        <div class="stat"><b id="s-last">–</b><span>last rotation</span></div>
+        <div class="stat"><b id="s-next">–</b><span>next rotation</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px">
+        <h2 style="margin:0">Featured now</h2>
+        <button id="rotate">Rotate now</button>
+      </div>
+      <ul id="featured"></ul>
+      <div class="msg" id="rotate-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Add a post</h2>
+      <form id="add-form" class="row">
+        <input id="add-q" placeholder="Paste an article URL or search by title" autocomplete="off">
+        <button class="primary">Find</button>
+      </form>
+      <div class="msg" id="add-msg"></div>
+      <ul id="results"></ul>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:12px;flex-wrap:wrap">
+        <h2 style="margin:0">Rotation list</h2>
+        <input id="filter" placeholder="Filter the list" style="max-width:260px">
+      </div>
+      <ul id="list"></ul>
+    </div>
+  </div>
+</main>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let pw = "";
+try { pw = localStorage.getItem("tomRotatePw") || ""; } catch (e) {}
+let data = null;
+
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const when = (iso) => {
+  if (!iso) return "–";
+  const d = new Date(iso);
+  return d.toLocaleString([], { weekday: "short", hour: "2-digit", minute: "2-digit" });
+};
+
+async function call(method, path, body) {
+  const res = await fetch(path, {
+    method,
+    headers: { Authorization: "Bearer " + pw, ...(body ? { "Content-Type": "application/json" } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const out = await res.json().catch(() => ({}));
+  if (res.status === 401) { showLogin("Wrong password."); throw new Error("wrong password"); }
+  if (!res.ok) throw new Error(out.error || "HTTP " + res.status);
+  return out;
+}
+
+function showLogin(msg) {
+  $("app").classList.add("hidden");
+  $("logout").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  $("login-msg").textContent = msg || "";
+}
+
+function showApp() {
+  $("login").classList.add("hidden");
+  $("app").classList.remove("hidden");
+  $("logout").classList.remove("hidden");
+}
+
+function setMsg(id, text, kind) {
+  const el = $(id);
+  el.textContent = text || "";
+  el.className = "msg" + (kind ? " " + kind : "");
+}
+
+function item(p, opts = {}) {
+  const featured = data && data.featured.includes(p.id);
+  const action = opts.add
+    ? `<button class="primary" data-add="${esc(p.url)}" ${opts.inList ? "disabled" : ""}>${opts.inList ? "In list" : "Add"}</button>`
+    : `<button class="remove" data-remove="${esc(p.id)}" title="Remove from rotation">Remove</button>`;
+  const sub = opts.add
+    ? (p.published_at ? "Published " + new Date(p.published_at * 1000).toLocaleDateString() : "")
+    : "ID " + esc(p.id);
+  return `<li><div class="t"><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}${featured ? '<span class="badge">Featured</span>' : ""}</a><small>${sub}</small></div>${action}</li>`;
+}
+
+function render() {
+  $("s-count").textContent = data.list.length;
+  $("s-count-sub").textContent = data.queue_left ? `posts in rotation · ${data.queue_left} still to show this round` : "posts in rotation";
+  $("s-last").textContent = when(data.last_run);
+  $("s-next").textContent = when(data.next_run);
+
+  const byId = Object.fromEntries(data.list.map((p) => [p.id, p]));
+  $("featured").innerHTML = data.featured.length
+    ? data.featured.map((id) => item(byId[id] || { id, title: "Post " + id, url: "#" })).join("")
+    : '<li><small>Nothing featured right now.</small></li>';
+
+  const q = $("filter").value.trim().toLowerCase();
+  const rows = data.list.filter((p) => !q || p.title.toLowerCase().includes(q) || p.url.toLowerCase().includes(q) || p.id === q);
+  $("list").innerHTML = rows.length ? rows.map((p) => item(p)).join("") : "<li><small>No posts match.</small></li>";
+}
+
+async function load() {
+  data = await call("GET", "/api/state");
+  showApp();
+  render();
+}
+
+$("login-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  pw = $("pw").value;
+  try {
+    await load();
+    try { localStorage.setItem("tomRotatePw", pw); } catch (e) {}
+  } catch (err) {}
+});
+
+$("logout").addEventListener("click", () => {
+  pw = "";
+  try { localStorage.removeItem("tomRotatePw"); } catch (e) {}
+  showLogin();
+});
+
+$("filter").addEventListener("input", render);
+
+$("add-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const q = $("add-q").value.trim();
+  if (!q) return;
+  $("results").innerHTML = "";
+  // A pasted link is added straight away; words are searched.
+  if (/^https?:\/\//i.test(q)) {
+    setMsg("add-msg", "Adding…");
+    try {
+      data = await call("POST", "/api/posts", { url: q });
+      $("add-q").value = "";
+      setMsg("add-msg", "Added: " + data.list[0].title, "ok");
+      render();
+    } catch (err) { setMsg("add-msg", err.message, "err"); }
+    return;
+  }
+  setMsg("add-msg", "Searching…");
+  try {
+    const hits = await call("GET", "/api/search?q=" + encodeURIComponent(q));
+    const inList = new Set(data.list.map((p) => p.id));
+    $("results").innerHTML = hits.map((p) => item(p, { add: true, inList: inList.has(p.id) })).join("");
+    setMsg("add-msg", hits.length ? "" : "No published posts found.", hits.length ? "" : "err");
+  } catch (err) { setMsg("add-msg", err.message, "err"); }
+});
+
+document.addEventListener("click", async (e) => {
+  const add = e.target.closest("[data-add]");
+  if (add) {
+    add.disabled = true;
+    try {
+      data = await call("POST", "/api/posts", { url: add.dataset.add });
+      add.textContent = "In list";
+      setMsg("add-msg", "Added: " + data.list[0].title, "ok");
+      render();
+    } catch (err) { add.disabled = false; setMsg("add-msg", err.message, "err"); }
+    return;
+  }
+  const rm = e.target.closest("[data-remove]");
+  if (rm) {
+    const p = data.list.find((x) => x.id === rm.dataset.remove);
+    if (!confirm("Remove from rotation?\n\n" + (p ? p.title : rm.dataset.remove))) return;
+    rm.disabled = true;
+    try { data = await call("DELETE", "/api/posts/" + rm.dataset.remove); render(); }
+    catch (err) { rm.disabled = false; alert(err.message); }
+  }
+});
+
+$("rotate").addEventListener("click", async () => {
+  if (!confirm("Unfeature the current posts and feature new random ones now?")) return;
+  $("rotate").disabled = true;
+  setMsg("rotate-msg", "Rotating…");
+  try { data = await call("POST", "/api/rotate"); render(); setMsg("rotate-msg", "Done.", "ok"); }
+  catch (err) { setMsg("rotate-msg", err.message, "err"); }
+  $("rotate").disabled = false;
+});
+
+if (pw) load().catch(() => {}); else showLogin();
+</script>
+</body>
+</html>
