@@ -2,6 +2,11 @@
 // feature 1-2 random posts from the rotation list. The list lives in KV (key
 // "list") and is managed on the admin page at /admin, so changes apply at the
 // next rotation with no redeploy.
+//
+// It also counts clicks on the article Summary and share buttons: the theme
+// (assets/script.js in the website repo) sends a beacon to POST /t, counts go
+// to the D1 database tom-stats, and the admin page shows them on its Stats tab.
+// Article reads work the same way through POST /v (readers and views).
 
 import ADMIN_HTML from "./admin.html";
 
@@ -78,6 +83,110 @@ async function rotate(env) {
   return next;
 }
 
+// --- click stats -------------------------------------------------------------
+
+const TRACK_ORIGINS = ["https://www.timesofmadeira.com", "https://timesofmadeira.com"];
+const BUTTONS = ["summary", "whatsapp", "facebook", "x", "copy"];
+const POSITIONS = ["top", "end"];
+
+// YYYY-MM-DD in Madeira time, so a day matches the newsroom's day.
+function madeiraDay(ms) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: "Atlantic/Madeira" }).format(new Date(ms));
+}
+
+// POST /t from navigator.sendBeacon (text/plain, so no CORS preflight):
+// {b: button, p: position, u: article path, t: article title}.
+// Always answers 204 so a bad beacon never shows up as an error on the site.
+async function track(request, env) {
+  const done = new Response(null, { status: 204 });
+  if (!TRACK_ORIGINS.includes(request.headers.get("Origin") || "")) return done;
+  const body = await request.text().then((t) => JSON.parse(t.slice(0, 2000))).catch(() => null);
+  if (!body) return done;
+  const button = String(body.b || "");
+  const position = String(body.p || "");
+  const path = String(body.u || "").replace(/\/+$/, "");
+  if (!BUTTONS.includes(button) || !POSITIONS.includes(position) || !/^\/[a-z0-9-]{1,200}$/.test(path)) return done;
+  const title = String(body.t || "").trim().slice(0, 300);
+
+  const stmts = [
+    env.STATS.prepare(
+      "INSERT INTO clicks (day, path, button, position, n) VALUES (?, ?, ?, ?, 1) " +
+        "ON CONFLICT (day, path, button, position) DO UPDATE SET n = n + 1"
+    ).bind(madeiraDay(Date.now()), path, button, position),
+  ];
+  if (title) stmts.push(titleStmt(env, path, title));
+  await env.STATS.batch(stmts).catch((e) => console.error(`track: ${e.message}`));
+  return done;
+}
+
+// Latest title per path. The WHERE skips the write when nothing changed, so
+// the per-view beacon does not cost a D1 row write for the title each time.
+function titleStmt(env, path, title) {
+  return env.STATS.prepare(
+    "INSERT INTO pages (path, title) VALUES (?, ?) ON CONFLICT (path) DO UPDATE SET title = excluded.title WHERE title IS NOT excluded.title"
+  ).bind(path, title);
+}
+
+const BOT_UA = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|bingpreview/i;
+
+// POST /v from navigator.sendBeacon on every article page load:
+// {u: article path, t: title, n: 1 if this browser has not read it before}.
+async function trackView(request, env) {
+  const done = new Response(null, { status: 204 });
+  if (!TRACK_ORIGINS.includes(request.headers.get("Origin") || "")) return done;
+  if (BOT_UA.test(request.headers.get("User-Agent") || "")) return done;
+  const body = await request.text().then((t) => JSON.parse(t.slice(0, 2000))).catch(() => null);
+  if (!body) return done;
+  const path = String(body.u || "").replace(/\/+$/, "");
+  if (!/^\/[a-z0-9-]{1,200}$/.test(path)) return done;
+  const title = String(body.t || "").trim().slice(0, 300);
+  const reader = body.n ? 1 : 0;
+
+  const stmts = [
+    env.STATS.prepare(
+      "INSERT INTO views (day, path, readers, views) VALUES (?, ?, ?, 1) " +
+        "ON CONFLICT (day, path) DO UPDATE SET readers = readers + excluded.readers, views = views + 1"
+    ).bind(madeiraDay(Date.now()), path, reader),
+  ];
+  if (title) stmts.push(titleStmt(env, path, title));
+  await env.STATS.batch(stmts).catch((e) => console.error(`view: ${e.message}`));
+  return done;
+}
+
+// Counts for the last `days` days including today (0 = all time).
+async function stats(env, days) {
+  const since = days > 0 ? madeiraDay(Date.now() - (days - 1) * 864e5) : "0000-00-00";
+  const db = env.STATS;
+  const [totals, daily, readTotals, readDaily, top] = await db.batch([
+    db.prepare("SELECT button, position, SUM(n) AS n FROM clicks WHERE day >= ? GROUP BY button, position").bind(since),
+    db.prepare("SELECT day, button, SUM(n) AS n FROM clicks WHERE day >= ? GROUP BY day, button ORDER BY day").bind(since),
+    db.prepare("SELECT COALESCE(SUM(readers), 0) AS readers, COALESCE(SUM(views), 0) AS views, COUNT(DISTINCT path) AS articles FROM views WHERE day >= ?").bind(since),
+    db.prepare("SELECT day, SUM(readers) AS readers, SUM(views) AS views FROM views WHERE day >= ? GROUP BY day ORDER BY day").bind(since),
+    // Every article with reads or clicks in the period, most readers first.
+    db.prepare(
+      "WITH v AS (SELECT path, SUM(readers) AS readers, SUM(views) AS views FROM views WHERE day >= ?1 GROUP BY path), " +
+        "c AS (SELECT path, SUM(n) AS total, " +
+        BUTTONS.map((b) => `SUM(CASE WHEN button = '${b}' THEN n ELSE 0 END) AS ${b}`).join(", ") +
+        " FROM clicks WHERE day >= ?1 GROUP BY path), " +
+        "a AS (SELECT path FROM v UNION SELECT path FROM c) " +
+        "SELECT a.path, p.title, COALESCE(v.readers, 0) AS readers, COALESCE(v.views, 0) AS views, COALESCE(c.total, 0) AS total, " +
+        BUTTONS.map((b) => `COALESCE(c.${b}, 0) AS ${b}`).join(", ") +
+        " FROM a LEFT JOIN v ON v.path = a.path LEFT JOIN c ON c.path = a.path LEFT JOIN pages p ON p.path = a.path" +
+        " ORDER BY readers DESC, total DESC LIMIT 100"
+    ).bind(since),
+  ]);
+  return {
+    days,
+    since: days > 0 ? since : null,
+    today: madeiraDay(Date.now()),
+    totals: totals.results,
+    daily: daily.results,
+    reads: readTotals.results[0],
+    reads_daily: readDaily.results,
+    top: top.results,
+  };
+}
+
 // --- admin -------------------------------------------------------------------
 
 async function searchPosts(env, q) {
@@ -139,6 +248,11 @@ async function api(request, env, path) {
 
   if (request.method === "GET" && path === "/api/state") return json(await state(env));
 
+  if (request.method === "GET" && path === "/api/stats") {
+    const days = parseInt(new URL(request.url).searchParams.get("days"), 10);
+    return json(await stats(env, Number.isFinite(days) ? Math.max(0, Math.min(3650, days)) : 30));
+  }
+
   if (request.method === "GET" && path === "/api/search") {
     const q = new URL(request.url).searchParams.get("q") || "";
     return json(q.trim() ? await searchPosts(env, q.trim()) : []);
@@ -194,6 +308,8 @@ export default {
         headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" },
       });
     }
+    if (path === "/t" && request.method === "POST") return track(request, env);
+    if (path === "/v" && request.method === "POST") return trackView(request, env);
     if (path.startsWith("/api/")) {
       try {
         return await api(request, env, path);

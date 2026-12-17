@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Featured Rotation</title>
+<title>Times of Madeira Admin</title>
 <style>
   :root {
     --bg: #f6f5f2; --card: #fff; --ink: #141414; --muted: #6b6b6b; --line: #e4e2dd;
     --red: #c91400; --red-soft: #fbe9e6; --ok: #1d7a3a; --ok-soft: #e6f4ea;
+    --c-summary: #c91400; --c-whatsapp: #1fa855; --c-facebook: #1877f2; --c-x: #141414; --c-copy: #9a8f7c;
+    --c-readers: #0f6f8f;
   }
   @media (prefers-color-scheme: dark) {
     :root { --bg: #111; --card: #1b1b1b; --ink: #f1f1f1; --muted: #9a9a9a; --line: #2c2c2c;
-      --red: #ff5a45; --red-soft: #3a1a16; --ok: #5fd389; --ok-soft: #16301f; }
+      --red: #ff5a45; --red-soft: #3a1a16; --ok: #5fd389; --ok-soft: #16301f;
+      --c-summary: #ff5a45; --c-whatsapp: #3ecf74; --c-facebook: #4a94ff; --c-x: #e8e8e8; --c-copy: #a89d88;
+      --c-readers: #4fb3d4; }
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--bg); color: var(--ink);
@@ -51,7 +55,45 @@
   .msg.ok { color: var(--ok); }
   .hidden { display: none !important; }
   #login { max-width: 380px; margin: 60px auto; }
+  nav.tabs { max-width: 880px; margin: 0 auto; padding: 0 16px; display: flex; gap: 4px; }
+  nav.tabs button { background: transparent; color: #bbb; border: 0; border-bottom: 3px solid transparent;
+    border-radius: 0; padding: 10px 12px 9px; margin-bottom: -3px; }
+  nav.tabs button.on { color: #fff; border-bottom-color: var(--red); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .seg button { border: 0; border-radius: 0; border-left: 1px solid var(--line); }
+  .seg button:first-child { border-left: 0; }
+  .seg button.on { background: var(--ink); color: var(--card); }
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+  .tiles.reads { grid-template-columns: repeat(3, 1fr); margin-bottom: 18px; }
+  .tiles.reads .tile b { font-size: 30px; }
+  th.reads, td.reads { background: color-mix(in srgb, var(--c-readers) 8%, transparent); }
+  .tile { border-left: 4px solid var(--c); padding-left: 10px; }
+  .tile b { display: block; font-size: 24px; }
+  .tile span { display: block; font-size: 13px; color: var(--muted); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--c); margin-right: 5px; }
+  .chart { display: flex; align-items: flex-end; gap: 2px; height: 180px; border-bottom: 1px solid var(--line); }
+  .chart .col { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column-reverse; }
+  .chart .col div { background: var(--c); min-height: 0; }
+  .chart .col div + div { border-bottom: 1px solid var(--card); }
+  .chart .col:hover { opacity: .75; }
+  .axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .tip { font-size: 13px; color: var(--muted); min-height: 1.4em; margin-top: 6px; }
+  .scroll { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 8px 6px; border-top: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .03em; border-top: 0; }
+  th:first-child, td:first-child { text-align: left; white-space: normal; min-width: 200px; }
+  td a { color: var(--ink); text-decoration: none; font-weight: 600; }
+  td a:hover { color: var(--red); }
+  td.total { font-weight: 700; }
+  td.zero { color: var(--line); }
+  @media (max-width: 720px) {
+    .tiles { grid-template-columns: repeat(3, 1fr); }
+    .tiles.reads .tile b { font-size: 24px; }
+  }
   @media (max-width: 560px) {
+    .tiles { grid-template-columns: 1fr 1fr; }
     .stats { grid-template-columns: 1fr 1fr; }
     .stats .stat:last-child { grid-column: span 2; }
   }
@@ -59,9 +101,13 @@
 </head>
 <body>
 <header><div class="in">
-  <h1>Times of Madeira · Featured rotation</h1>
+  <h1>Times of Madeira · Admin</h1>
   <button class="ghost hidden" id="logout">Log out</button>
-</div></header>
+</div>
+<nav class="tabs hidden" id="tabs">
+  <button data-tab="rotation" class="on">Featured rotation</button>
+  <button data-tab="stats">Stats</button>
+</nav></header>
 
 <main>
   <div class="card hidden" id="login">
@@ -74,6 +120,7 @@
   </div>
 
   <div id="app" class="hidden">
+   <div id="tab-rotation">
     <div class="card">
       <div class="stats">
         <div class="stat"><b id="s-count">–</b><span id="s-count-sub">posts in rotation</span></div>
@@ -108,6 +155,44 @@
       </div>
       <ul id="list"></ul>
     </div>
+   </div>
+
+   <div id="tab-stats" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin-bottom:14px;flex-wrap:wrap">
+        <h2 style="margin:0">Readers</h2>
+        <div class="seg" id="range">
+          <button data-days="1">Today</button>
+          <button data-days="7">7 days</button>
+          <button data-days="30" class="on">30 days</button>
+          <button data-days="0">All time</button>
+        </div>
+      </div>
+      <div class="tiles reads" id="read-tiles"></div>
+      <div class="chart" id="read-chart"></div>
+      <div class="axis" id="read-axis"></div>
+      <div class="tip" id="read-tip">Hover or tap a bar for the day's numbers.</div>
+      <div class="msg" id="stats-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>Clicks on articles</h2>
+      <div class="tiles" id="tiles"></div>
+    </div>
+
+    <div class="card">
+      <h2>Clicks per day</h2>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chart"></div>
+      <div class="axis" id="axis"></div>
+      <div class="tip" id="tip">Hover or tap a bar for the day's numbers.</div>
+    </div>
+
+    <div class="card">
+      <h2>Top articles</h2>
+      <div class="scroll"><table id="top"></table></div>
+    </div>
+   </div>
   </div>
 </main>
 
@@ -139,6 +224,7 @@ async function call(method, path, body) {
 function showLogin(msg) {
   $("app").classList.add("hidden");
   $("logout").classList.add("hidden");
+  $("tabs").classList.add("hidden");
   $("login").classList.remove("hidden");
   $("login-msg").textContent = msg || "";
 }
@@ -147,6 +233,7 @@ function showApp() {
   $("login").classList.add("hidden");
   $("app").classList.remove("hidden");
   $("logout").classList.remove("hidden");
+  $("tabs").classList.remove("hidden");
 }
 
 function setMsg(id, text, kind) {
@@ -194,6 +281,7 @@ $("login-form").addEventListener("submit", async (e) => {
   try {
     await load();
     try { localStorage.setItem("tomRotatePw", pw); } catch (e) {}
+    showTab(location.hash.slice(1));
   } catch (err) {}
 });
 
@@ -261,7 +349,142 @@ $("rotate").addEventListener("click", async () => {
   $("rotate").disabled = false;
 });
 
-if (pw) load().catch(() => {}); else showLogin();
+// --- tabs ---------------------------------------------------------------------
+
+function showTab(name) {
+  if (!$("tab-" + name)) name = "rotation";
+  document.querySelectorAll("#tabs button").forEach((b) => b.classList.toggle("on", b.dataset.tab === name));
+  $("tab-rotation").classList.toggle("hidden", name !== "rotation");
+  $("tab-stats").classList.toggle("hidden", name !== "stats");
+  if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name);
+  if (name === "stats" && pw) loadStats();
+}
+
+$("tabs").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-tab]");
+  if (b) showTab(b.dataset.tab);
+});
+
+// --- click stats --------------------------------------------------------------
+
+const BTNS = [
+  { key: "summary", label: "Summary" },
+  { key: "whatsapp", label: "WhatsApp" },
+  { key: "facebook", label: "Facebook" },
+  { key: "x", label: "X" },
+  { key: "copy", label: "Copy link" },
+];
+let statsDays = 30;
+try { statsDays = parseInt(localStorage.getItem("tomStatsDays") ?? "30", 10) || 0; } catch (e) {}
+let stats = null;
+
+const fmt = (n) => Number(n || 0).toLocaleString();
+const dayLabel = (d) => new Date(d + "T12:00:00Z").toLocaleDateString([], { day: "numeric", month: "short" });
+
+// Every day from `from` to `to` (YYYY-MM-DD), so days without clicks still get a slot.
+function daysBetween(from, to) {
+  const out = [];
+  for (let t = Date.parse(from + "T12:00:00Z"); t <= Date.parse(to + "T12:00:00Z"); t += 864e5) {
+    out.push(new Date(t).toISOString().slice(0, 10));
+  }
+  return out;
+}
+
+async function loadStats() {
+  document.querySelectorAll("#range button").forEach((b) => b.classList.toggle("on", +b.dataset.days === statsDays));
+  setMsg("stats-msg", stats ? "" : "Loading…");
+  try {
+    stats = await call("GET", "/api/stats?days=" + statsDays);
+    setMsg("stats-msg", "");
+    renderStats();
+  } catch (err) { setMsg("stats-msg", err.message, "err"); }
+}
+
+function renderStats() {
+  const s = stats;
+  const r0 = s.reads || { readers: 0, views: 0, articles: 0 };
+  $("read-tiles").innerHTML =
+    `<div class="tile" style="--c:var(--c-readers)"><b>${fmt(r0.readers)}</b><span>Unique readers</span><span>first visit to an article per browser</span></div>` +
+    `<div class="tile" style="--c:var(--c-readers)"><b>${fmt(r0.views)}</b><span>Page views</span><span>every article load</span></div>` +
+    `<div class="tile" style="--c:var(--c-readers)"><b>${fmt(r0.articles)}</b><span>Articles read</span><span>${r0.articles ? fmt(Math.round(r0.readers / r0.articles)) + " readers each on average" : "–"}</span></div>`;
+
+  const readDays = daysBetween(s.since || (s.reads_daily[0] && s.reads_daily[0].day) || s.today, s.today);
+  const readBy = {};
+  s.reads_daily.forEach((r) => { readBy[r.day] = r; });
+  const readMax = Math.max(1, ...readDays.map((d) => (readBy[d] || {}).readers || 0));
+  $("read-chart").innerHTML = readDays.map((d) => {
+    const n = (readBy[d] || {}).readers || 0;
+    return `<div class="col" data-day="${d}" title="${dayLabel(d)}: ${n}">${n ? `<div style="--c:var(--c-readers);height:${(n / readMax) * 100}%"></div>` : ""}</div>`;
+  }).join("");
+  $("read-axis").innerHTML = `<span>${dayLabel(readDays[0])}</span><span>max ${fmt(readMax)} readers / day</span><span>${dayLabel(readDays[readDays.length - 1])}</span>`;
+  $("read-tip").textContent = "Hover or tap a bar for the day's numbers.";
+
+  const by = {};
+  s.totals.forEach((r) => { (by[r.button] ||= { top: 0, end: 0 })[r.position] = r.n; });
+
+  $("tiles").innerHTML = BTNS.map((b) => {
+    const t = by[b.key] || { top: 0, end: 0 };
+    const sub = b.key === "summary" ? "opened" : `${fmt(t.top)} top · ${fmt(t.end)} end`;
+    return `<div class="tile" style="--c:var(--c-${b.key})"><b>${fmt(t.top + t.end)}</b><span>${b.label}</span><span>${sub}</span></div>`;
+  }).join("");
+
+  $("legend").innerHTML = BTNS.map((b) => `<span style="--c:var(--c-${b.key})"><i></i>${b.label}</span>`).join("");
+
+  const perDay = {};
+  s.daily.forEach((r) => { (perDay[r.day] ||= {})[r.button] = r.n; });
+  const first = s.since || (s.daily[0] && s.daily[0].day) || s.today;
+  const days = daysBetween(first, s.today);
+  const sum = (d) => BTNS.reduce((a, b) => a + ((perDay[d] || {})[b.key] || 0), 0);
+  const max = Math.max(1, ...days.map(sum));
+  $("chart").innerHTML = days.map((d) => {
+    const segs = BTNS.map((b) => {
+      const n = (perDay[d] || {})[b.key] || 0;
+      return n ? `<div style="--c:var(--c-${b.key});height:${(n / max) * 100}%"></div>` : "";
+    }).join("");
+    return `<div class="col" data-day="${d}" title="${dayLabel(d)}: ${sum(d)}">${segs}</div>`;
+  }).join("");
+  $("axis").innerHTML = `<span>${dayLabel(days[0])}</span><span>max ${fmt(max)} / day</span><span>${dayLabel(days[days.length - 1])}</span>`;
+  $("tip").textContent = "Hover or tap a bar for the day's numbers.";
+
+  const head = `<tr><th>Article</th><th class="reads">Readers</th><th class="reads">Views</th>${BTNS.map((b) => `<th>${b.label}</th>`).join("")}<th>Clicks</th></tr>`;
+  const rows = s.top.map((r) => {
+    const url = "https://www.timesofmadeira.com" + r.path;
+    const cells = BTNS.map((b) => `<td class="${r[b.key] ? "" : "zero"}">${fmt(r[b.key])}</td>`).join("");
+    return `<tr><td><a href="${esc(url)}" target="_blank" rel="noopener">${esc(r.title || r.path)}</a></td><td class="reads total">${fmt(r.readers)}</td><td class="reads">${fmt(r.views)}</td>${cells}<td class="total">${fmt(r.total)}</td></tr>`;
+  }).join("");
+  $("top").innerHTML = head + (rows || `<tr><td colspan="${BTNS.length + 4}"><small>No reads or clicks in this period yet.</small></td></tr>`);
+}
+
+$("range").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-days]");
+  if (!b) return;
+  statsDays = +b.dataset.days;
+  try { localStorage.setItem("tomStatsDays", String(statsDays)); } catch (e) {}
+  loadStats();
+});
+
+function showDay(e) {
+  const col = e.target.closest && e.target.closest(".col");
+  if (!col || !stats) return;
+  const d = col.dataset.day;
+  const parts = BTNS.map((b) => {
+    const r = stats.daily.find((x) => x.day === d && x.button === b.key);
+    return `${b.label} ${fmt(r ? r.n : 0)}`;
+  });
+  $("tip").textContent = `${dayLabel(d)}: ${parts.join(" · ")}`;
+}
+function showReadDay(e) {
+  const col = e.target.closest && e.target.closest(".col");
+  if (!col || !stats) return;
+  const r = stats.reads_daily.find((x) => x.day === col.dataset.day) || {};
+  $("read-tip").textContent = `${dayLabel(col.dataset.day)}: ${fmt(r.readers)} readers · ${fmt(r.views)} views`;
+}
+$("read-chart").addEventListener("mouseover", showReadDay);
+$("read-chart").addEventListener("click", showReadDay);
+$("chart").addEventListener("mouseover", showDay);
+$("chart").addEventListener("click", showDay);
+
+if (pw) load().then(() => showTab(location.hash.slice(1))).catch(() => {}); else showLogin();
 </script>
 </body>
 </html>
